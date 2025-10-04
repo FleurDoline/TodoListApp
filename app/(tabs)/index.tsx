@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+/* import { Image } from 'expo-image';
 import { Platform, StyleSheet } from 'react-native';
 
 import { HelloWave } from '@/components/hello-wave';
@@ -94,5 +94,172 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+}); */
+
+import React, { useState } from 'react';
+import { 
+  View, 
+  Text, 
+  TextInput, 
+  Pressable, 
+  FlatList, 
+  StyleSheet,
+  Platform 
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import TaskItem, { Task } from '../../components/Todo/TaskItem';
+
+export default function TabOneScreen() {
+  const [taskText, setTaskText] = useState('');
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  const addTask = () => {
+    if (taskText.trim()) {
+      setTasks([...tasks, { 
+        id: Date.now().toString(), 
+        text: taskText.trim(), 
+        completed: false 
+      }]);
+      setTaskText('');
+    }
+  };
+
+  const toggleTask = (taskId: string) => {
+    setTasks(tasks.map(task => 
+      task.id === taskId ? {...task, completed: !task.completed} : task
+    ));
+  };
+
+  const deleteTask = (taskId: string) => {
+    setTasks(tasks.filter(task => task.id !== taskId));
+  };
+
+  return (
+    // ✅ SAFEAREAVIEW: Wrapping main container for proper visibility
+    <SafeAreaView style={styles.safeArea}>
+      {/* ✅ MAIN VIEW: Main app container */}
+      <View style={styles.mainContainer}>
+        
+        {/* ✅ HEADER VIEW & TEXT: Title/header section */}
+        <View style={styles.header}>
+          <Text style={styles.headerText}>My Todo List</Text>
+        </View>
+        
+        {/* Input Section */}
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.textInput}
+            placeholder="Enter a new task..."
+            placeholderTextColor="#999"
+            value={taskText}
+            onChangeText={setTaskText}
+            onSubmitEditing={addTask}
+          />
+          <Pressable 
+            style={styles.addButton}
+            onPress={addTask}
+          >
+            <Text style={styles.addButtonText}>Add</Text> 
+          </Pressable>
+        </View>
+        
+        {/* Tasks List */}
+        <View style={styles.listContainer}>
+          <FlatList
+            data={tasks}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <TaskItem 
+                task={item} 
+                onToggle={() => toggleTask(item.id)}
+                onDelete={() => deleteTask(item.id)}
+              />
+            )}
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>No tasks yet. Add one above!</Text>
+              </View>
+            }
+            style={styles.taskList}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  // ✅ SAFEAREAVIEW STYLING
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    paddingTop: Platform.OS === 'android' ? 25 : 0,
+  },
+  // ✅ MAIN CONTAINER VIEW
+  mainContainer: {
+    flex: 1,
+    padding: 16,
+  },
+  // ✅ HEADER STYLING: Background color and font size
+  header: {
+    backgroundColor: '#2196F3', // Blue background color
+    padding: 20,
+    borderRadius: 8,
+    marginBottom: 20,
+    // Platform-specific shadow for iOS
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    // Android shadow
+    elevation: 3,
+  },
+  headerText: {
+    color: 'white',
+    fontSize: 24, // Font size
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    marginBottom: 20,
+  },
+  textInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    backgroundColor: 'white',
+  },
+  addButton: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginLeft: 10,
+    justifyContent: 'center',
+  },
+  addButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  listContainer: {
+    flex: 1,
+  },
+  taskList: {
+    flex: 1,
+  },
+  emptyState: {
+    padding: 40,
+    alignItems: 'center',
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#999',
+    fontStyle: 'italic',
   },
 });
